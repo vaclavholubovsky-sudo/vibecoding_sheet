@@ -17,12 +17,12 @@ var GRAVITACE = 9.81;
 
 // Definice 6 palebných linií (azimut ve stupních, vzdálenost v metrech)
 var LINIE_CILU = [
-  { azimut: -42, vzdalenost: 19, vychoziTyp: 'lehky' },
-  { azimut: -26, vzdalenost: 25, vychoziTyp: 'tezky' },
-  { azimut: -10, vzdalenost: 16, vychoziTyp: 'stredni' },
-  { azimut: 8,   vzdalenost: 23, vychoziTyp: 'lehky' },
-  { azimut: 24,  vzdalenost: 17, vychoziTyp: 'tezky' },
-  { azimut: 40,  vzdalenost: 26, vychoziTyp: 'stredni' }
+  { azimut: -42, vzdalenost: 26, vychoziTyp: 'lehky' },
+  { azimut: -26, vzdalenost: 31, vychoziTyp: 'tezky' },
+  { azimut: -10, vzdalenost: 24, vychoziTyp: 'stredni' },
+  { azimut: 8,   vzdalenost: 30, vychoziTyp: 'lehky' },
+  { azimut: 24,  vzdalenost: 25, vychoziTyp: 'tezky' },
+  { azimut: 40,  vzdalenost: 32, vychoziTyp: 'stredni' }
 ];
 
 // Parametry tříd nepřátelských tanků
@@ -36,16 +36,71 @@ var TYPY_TANKU = {
 var Zvuky = {
   ctx: null,
   sumBuffer: null,
+  hlubokySumBuffer: null,
+  saturaceKrivka: null,
+  kompresor: null,
   odomkni: function () {
     if (!this.ctx) {
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) { return; }
       this.ctx = new AudioCtx();
-      this.sumBuffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 1.0, this.ctx.sampleRate);
+      var delka = Math.floor(this.ctx.sampleRate * 2.8);
+      this.sumBuffer = this.ctx.createBuffer(1, delka, this.ctx.sampleRate);
+      this.hlubokySumBuffer = this.ctx.createBuffer(1, delka, this.ctx.sampleRate);
       var data = this.sumBuffer.getChannelData(0);
-      for (var i = 0; i < data.length; i++) { data[i] = Math.random() * 2 - 1; }
+      var hData = this.hlubokySumBuffer.getChannelData(0);
+      var posledni = 0;
+      for (var i = 0; i < delka; i++) {
+        var bily = Math.random() * 2 - 1;
+        data[i] = bily;
+        // Hlubší "brown" šum pro realistickou tlakovou vlnu a ozvěnu děla
+        posledni = (posledni + 0.06 * bily) / 1.06;
+        hData[i] = Math.max(-1, Math.min(1, posledni * 3.5));
+      }
+      // Měkká saturace (přetížení vzduchu/kabiny při výstřelu z děla)
+      var krivka = new Float32Array(256);
+      for (var s = 0; s < 256; s++) {
+        var x = s * 2 / 255 - 1;
+        krivka[s] = Math.tanh(x * 2.6);
+      }
+      this.saturaceKrivka = krivka;
+      this.kompresor = this.ctx.createDynamicsCompressor();
+      this.kompresor.threshold.value = -12;
+      this.kompresor.knee.value = 18;
+      this.kompresor.ratio.value = 6;
+      this.kompresor.attack.value = 0.002;
+      this.kompresor.release.value = 0.22;
+      this.kompresor.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') { this.ctx.resume(); }
+  },
+  sumPasmo: function (buffer, typFiltru, f1, f2, q, trvani, hlasitost, zpozdeni, saturovat) {
+    if (!this.ctx || !buffer) { return; }
+    var now = this.ctx.currentTime + (zpozdeni || 0);
+    var src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    var filtr = this.ctx.createBiquadFilter();
+    filtr.type = typFiltru;
+    filtr.frequency.setValueAtTime(f1, now);
+    if (f2 !== f1) { filtr.frequency.exponentialRampToValueAtTime(Math.max(25, f2), now + trvani); }
+    filtr.Q.value = q;
+    var gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(hlasitost, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + trvani);
+    src.connect(filtr);
+    var cil = this.kompresor || this.ctx.destination;
+    if (saturovat && this.saturaceKrivka) {
+      var shaper = this.ctx.createWaveShaper();
+      shaper.curve = this.saturaceKrivka;
+      filtr.connect(shaper);
+      shaper.connect(gain);
+    } else {
+      filtr.connect(gain);
+    }
+    gain.connect(cil);
+    src.start(now, Math.random() * 0.4);
+    src.stop(now + trvani + 0.05);
   },
   ton: function (typ, f1, f2, trvani, hlasitost, zpozdeni) {
     if (!this.ctx) { return; }
@@ -84,17 +139,55 @@ var Zvuky = {
   },
   vystrel: function (typ) {
     this.odomkni();
-    if (typ === 'APFSDS') {
-      this.sum(2600, 1.8, 0.28, 0.45);
-      this.ton('sawtooth', 980, 140, 0.14, 0.22);
-      this.ton('sine', 160, 42, 0.25, 0.35);
-    } else if (typ === 'APHE') {
-      this.sum(1200, 1.2, 0.52, 0.55);
-      this.ton('triangle', 120, 32, 0.42, 0.42);
-    } else {
-      this.sum(1600, 1.0, 0.40, 0.45);
-      this.ton('sine', 135, 36, 0.34, 0.38);
-    }
+    if (!this.ctx) { return; }
+    var p = {
+      STD:    { praskF: 2800, boomF: 520, subF1: 112, subF2: 26, ozvenaDelka: 1.55, kovF: 780,  sila: 0.90 },
+      AP:     { praskF: 3600, boomF: 640, subF1: 126, subF2: 28, ozvenaDelka: 1.45, kovF: 940,  sila: 0.95 },
+      APHE:   { praskF: 2200, boomF: 430, subF1: 98,  subF2: 22, ozvenaDelka: 1.95, kovF: 640,  sila: 1.08 },
+      APFSDS: { praskF: 4800, boomF: 820, subF1: 148, subF2: 32, ozvenaDelka: 1.25, kovF: 1280, sila: 0.98 }
+    }[typ] || { praskF: 2800, boomF: 520, subF1: 112, subF2: 26, ozvenaDelka: 1.55, kovF: 780, sila: 0.90 };
+
+    // 1. Kovové cvaknutí/úder závěru uvnitř ocelové věže
+    this.sumPasmo(this.sumBuffer, 'highpass', 1800, 900, 1.2, 0.032, 0.42 * p.sila, 0.0, false);
+    this.ton('square', p.kovF * 1.4, p.kovF * 0.45, 0.028, 0.14 * p.sila, 0.0);
+
+    // 2. Nadzvukové prásknutí úsťové tlakové vlny (krátký ostrý šleh)
+    this.sumPasmo(this.sumBuffer, 'bandpass', p.praskF, 480, 0.85, 0.11, 0.78 * p.sila, 0.004, true);
+    this.sumPasmo(this.sumBuffer, 'highpass', 1100, 320, 0.7, 0.075, 0.52 * p.sila, 0.002, true);
+
+    // 3. Těžké spálení prachové náplně + sub-basový ráz do trupu tanku
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', p.boomF, 65, 1.1, 0.72, 0.95 * p.sila, 0.008, true);
+    this.sumPasmo(this.sumBuffer, 'lowpass', p.boomF * 1.6, 90, 0.9, 0.42, 0.65 * p.sila, 0.006, true);
+    this.ton('sine', p.subF1, p.subF2, 0.56, 0.72 * p.sila, 0.005);
+    this.ton('triangle', p.subF1 * 0.72, 22, 0.48, 0.42 * p.sila, 0.012);
+
+    // 4. Zpětný zákluz hlavně (hydraulické tlumení a dunění oceli věže)
+    this.sumPasmo(this.hlubokySumBuffer, 'bandpass', 240, 95, 2.2, 0.28, 0.34 * p.sila, 0.09, false);
+    this.ton('sawtooth', p.kovF * 0.55, p.kovF * 0.28, 0.12, 0.09 * p.sila, 0.075);
+
+    // 5. Valivá ozvěna výstřelu z děla v krajině
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', 420, 85, 0.8, 0.85, 0.38 * p.sila, 0.26, false);
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', 290, 68, 0.7, p.ozvenaDelka * 0.65, 0.24 * p.sila, 0.60, false);
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', 210, 55, 0.6, p.ozvenaDelka * 0.55, 0.14 * p.sila, 1.05, false);
+
+    // 6. Jemné kovové cinknutí vyhozené nábojnice uvnitř tanku
+    this.ton('triangle', 1420, 1180, 0.05, 0.055, 0.92);
+    this.ton('triangle', 1680, 1340, 0.04, 0.035, 1.03);
+  },
+  vystrelNepritele: function () {
+    this.odomkni();
+    if (!this.ctx) { return; }
+    // Tlumený vzdálený výstřel nepřátelského děla s nízkou ozvěnou
+    this.sumPasmo(this.sumBuffer, 'bandpass', 1100, 260, 0.9, 0.14, 0.30, 0.0, true);
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', 300, 58, 0.9, 0.95, 0.45, 0.02, false);
+    this.ton('sine', 82, 24, 0.48, 0.28, 0.01);
+    this.sumPasmo(this.hlubokySumBuffer, 'lowpass', 190, 50, 0.7, 0.95, 0.18, 0.42, false);
+  },
+  koloCvak: function () {
+    this.odomkni();
+    // Jemné mechanické cvaknutí zubů šnekové převodovky při točení kolečkem
+    this.sumPasmo(this.sumBuffer, 'bandpass', 950, 420, 2.5, 0.025, 0.09, 0.0, false);
+    this.ton('square', 210, 115, 0.02, 0.035, 0.0);
   },
   zasah: function (zniceno) {
     this.odomkni();
@@ -348,7 +441,7 @@ AFRAME.registerComponent('hra-tank', {
 
     // Spawn všech 6 tanků v liniích
     for (var i = 0; i < LINIE_CILU.length; i++) {
-      this.spawnNepritele(i, LINIE_CILU[i].vychoziTyp, 7.5 + i * 2.2);
+      this.spawnNepritele(i, LINIE_CILU[i].vychoziTyp, 20.0 + i * 3.0);
     }
 
     this.aktualizujUhel();
@@ -408,7 +501,7 @@ AFRAME.registerComponent('hra-tank', {
       delkaHlavne: model.delkaHlavne,
       vyskaHlavne: model.vyskaHlavne,
       smerKHraci: smerKHraci,
-      strelbaCas: uvodniCooldown || (9.5 + Math.random() * 6.5),
+      strelbaCas: uvodniCooldown || (20.0 + Math.random() * 8.0),
       telegraph: 0
     });
   },
@@ -437,7 +530,7 @@ AFRAME.registerComponent('hra-tank', {
     this.svet.object3D.rotation.y = THREE.MathUtils.degToRad(this.uhelVeze);
     this.hlavenPivot.setAttribute('rotation', this.elevace + ' 0 0');
     if (this.koloEl && this.koloEl.components['kolo-veze'] && !this.koloEl.components['kolo-veze'].drzeno) {
-      this.koloEl.object3D.rotation.z = -THREE.MathUtils.degToRad(this.uhelVeze * 4);
+      this.koloEl.object3D.rotation.z = -THREE.MathUtils.degToRad(this.uhelVeze * 8);
     }
     this.aktualizujZamerovac();
   },
@@ -646,6 +739,7 @@ AFRAME.registerComponent('hra-tank', {
       el: strela
     });
     this.vytvorVybusnyEfekt(sx, sy, sz, '#ffae33', 0.55, 0.2);
+    Zvuky.vystrelNepritele();
   },
 
   vytvorVybusnyEfekt: function (x, y, z, barva, maxR, doba) {
@@ -753,7 +847,7 @@ AFRAME.registerComponent('hra-tank', {
     for (var s = 0; s < this.respawnCasy.length; s++) {
       if (this.respawnCasy[s] > 0) {
         this.respawnCasy[s] -= dt;
-        if (this.respawnCasy[s] <= 0) { this.spawnNepritele(s, null, 8.5 + Math.random() * 5.0); }
+        if (this.respawnCasy[s] <= 0) { this.spawnNepritele(s, null, 20.0 + Math.random() * 8.0); }
       }
     }
 
@@ -767,7 +861,7 @@ AFRAME.registerComponent('hra-tank', {
         if (n.telegraph <= 0) {
           n.zablesk.setAttribute('visible', 'false');
           this.nepritelVystrel(n);
-          n.strelbaCas = 10.0 + Math.random() * 6.0;
+          n.strelbaCas = 20.0 + Math.random() * 8.0;
         }
       } else if (n.strelbaCas <= 0) {
         n.telegraph = 0.65;
@@ -839,23 +933,23 @@ AFRAME.registerComponent('hra-tank', {
   }
 });
 
-// Kolečko pro otáčení věže (chycení rukou v Meta Quest 3)
+// Kolečko pro otáčení věže (chycení rukou v Meta Quest 3, převod 8:1 jako u tanku z 2. sv. války)
 AFRAME.registerComponent('kolo-veze', {
   init: function () {
     var self = this;
     this.drzeno = false;
     this.vychoziPos = this.el.object3D.position.clone();
-    this.vychoziRot = this.el.object3D.rotation.clone();
     this.svetPoz = new THREE.Vector3();
     this.startX = 0;
     this.startUhel = 0;
+    this.posledniCvakUhel = 0;
     this.hraEl = document.getElementById('hra-tank');
 
     this.el.addEventListener('mouseenter', function () {
-      self.el.children[0].setAttribute('material', 'color', '#a8473b');
+      self.el.children[0].setAttribute('material', 'color', '#595f52');
     });
     this.el.addEventListener('mouseleave', function () {
-      if (!self.drzeno) { self.el.children[0].setAttribute('material', 'color', '#6b2e26'); }
+      if (!self.drzeno) { self.el.children[0].setAttribute('material', 'color', '#3b3f37'); }
     });
 
     this.el.addEventListener('uchopeno', function () {
@@ -865,14 +959,17 @@ AFRAME.registerComponent('kolo-veze', {
       self.el.object3D.getWorldPosition(self.svetPoz);
       self.startX = self.svetPoz.x;
       self.startUhel = hra ? hra.uhelVeze : 0;
-      self.el.children[0].setAttribute('material', 'color', '#d95747');
+      self.posledniCvakUhel = self.startUhel;
+      self.el.children[0].setAttribute('material', 'color', '#737a69');
     });
 
     this.el.addEventListener('pusteno', function () {
+      var hra = self.hraEl && self.hraEl.components['hra-tank'];
       self.drzeno = false;
-      self.el.children[0].setAttribute('material', 'color', '#6b2e26');
+      self.el.children[0].setAttribute('material', 'color', '#3b3f37');
       self.el.object3D.position.copy(self.vychoziPos);
-      self.el.object3D.rotation.copy(self.vychoziRot);
+      // Po puštění zůstane kolo natočené v převodu podle skutečného úhlu věže
+      self.el.object3D.rotation.set(0, 0, -THREE.MathUtils.degToRad((hra ? hra.uhelVeze : 0) * 8));
     });
   },
   tick: function () {
@@ -885,7 +982,11 @@ AFRAME.registerComponent('kolo-veze', {
     }
     this.el.object3D.getWorldPosition(this.svetPoz);
     var deltaX = this.svetPoz.x - this.startX;
-    hra.nastavVez(this.startUhel + deltaX * 220);
+    hra.nastavVez(this.startUhel + deltaX * 190);
+    if (Math.abs(hra.uhelVeze - this.posledniCvakUhel) >= 2.0) {
+      this.posledniCvakUhel = hra.uhelVeze;
+      Zvuky.koloCvak();
+    }
   }
 });
 
@@ -998,6 +1099,10 @@ AFRAME.registerComponent('vyherni-automat', {
     this.tickKrok = 0;
     this.zastaveno = [false, false, false];
     this.vysledek = [this.nahodnySymbol(), this.nahodnySymbol(), this.nahodnySymbol()];
+    // Mírné zvýšení šance na výhru (~63,6 % místo 56,7 %) při zachování stejných výher a vzácných symbolů
+    if (this.vysledek[0] !== this.vysledek[1] && this.vysledek[1] !== this.vysledek[2] && this.vysledek[0] !== this.vysledek[2] && Math.random() < 0.16) {
+      this.vysledek[2] = this.vysledek[Math.random() < 0.5 ? 0 : 1];
+    }
     this.nastavStav('TOCI SE... DRZ PALCE!', '#ffff00');
     hra.aktualizujHud();
   },

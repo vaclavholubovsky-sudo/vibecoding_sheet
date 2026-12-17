@@ -201,16 +201,63 @@
         <a-box position="-0.02 0.30 -0.50" width="0.62" height="0.60" depth="0.22" color="#181a17"></a-box>
         <a-box position="-0.02 0.705 -0.605" width="0.72" height="0.025" depth="0.03" color="#30342f"></a-box>
 
-        <!-- Kolečko na otáčení věže (chytit rukou ve VR) -->
+        <!-- Kolečko na otáčení věže z 2. sv. války (chytit rukou ve VR) -->
+        <!-- Svislý litinový sloupek šnekové převodovky připevněný k pultu -->
+        <a-entity position="-0.195 0.70 -0.525">
+          <a-box position="0 0.008 0" width="0.092" height="0.016" depth="0.086" color="#232621"></a-box>
+          <a-cylinder position="-0.034 0.018 -0.031" radius="0.006" height="0.01" segments-radial="6" color="#52574e"></a-cylinder>
+          <a-cylinder position="0.034 0.018 -0.031" radius="0.006" height="0.01" segments-radial="6" color="#52574e"></a-cylinder>
+          <a-cylinder position="-0.034 0.018 0.031" radius="0.006" height="0.01" segments-radial="6" color="#52574e"></a-cylinder>
+          <a-cylinder position="0.034 0.018 0.031" radius="0.006" height="0.01" segments-radial="6" color="#52574e"></a-cylinder>
+          <a-cylinder position="0 0.086 0" radius="0.024" height="0.148" color="#2b2e28"></a-cylinder>
+          <a-cylinder position="0 0.045 0" radius="0.031" height="0.018" color="#1e211c"></a-cylinder>
+          <a-cylinder position="0 0.125 0" radius="0.031" height="0.018" color="#1e211c"></a-cylinder>
+        </a-entity>
         <a-entity position="-0.195 0.88 -0.46" rotation="-18 0 0">
-          <!-- Pevná hřídel -->
-          <a-cylinder position="0 0 -0.04" rotation="90 0 0" radius="0.032" height="0.09" color="#1c1f1c"></a-cylinder>
-          <!-- Uchytitelné kolo (min. rozměr >= 0.06 m) -->
+          <!-- Litinová skříň převodovky a mosazný límec stupnice -->
+          <a-box position="0 0 -0.068" width="0.082" height="0.082" depth="0.056" color="#262924"></a-box>
+          <a-cylinder position="0 0 -0.036" rotation="90 0 0" radius="0.036" height="0.018" color="#31352e"></a-cylinder>
+          <a-torus position="0 0 -0.028" radius="0.038" radius-tubular="0.004" segments-tubular="20" segments-radial="8" color="#8f7338"></a-torus>
+          <a-box position="0 0.042 -0.028" width="0.005" height="0.014" depth="0.008" color="#9e2a22"></a-box>
+          <a-cylinder position="0 0 -0.020" rotation="90 0 0" radius="0.016" height="0.036" color="#4f544b"></a-cylinder>
+          <a-cylinder position="-0.032 0.032 -0.039" rotation="90 0 0" radius="0.0055" height="0.01" segments-radial="6" color="#585d53"></a-cylinder>
+          <a-cylinder position="0.032 0.032 -0.039" rotation="90 0 0" radius="0.0055" height="0.01" segments-radial="6" color="#585d53"></a-cylinder>
+          <a-cylinder position="-0.032 -0.032 -0.039" rotation="90 0 0" radius="0.0055" height="0.01" segments-radial="6" color="#585d53"></a-cylinder>
+          <a-cylinder position="0.032 -0.032 -0.039" rotation="90 0 0" radius="0.0055" height="0.01" segments-radial="6" color="#585d53"></a-cylinder>
+          <!-- Uchytitelné 3-paprskové ocelové ruční kolo s kličkou (min. rozměr >= 0.06 m) -->
           <a-entity id="kolo-veze" grabbable kolo-veze position="0 0 0">
-            <a-torus radius="0.085" radius-tubular="0.03" color="#6b2e26"></a-torus>
-            <a-box width="0.17" height="0.024" depth="0.06" color="#452723"></a-box>
-            <a-box width="0.024" height="0.17" depth="0.06" color="#452723"></a-box>
-            <a-cylinder rotation="90 0 0" radius="0.032" height="0.065" color="#2d302b"></a-cylinder>
+            <!-- První potomek = hlavní ocelový věnec (mění odstín při najetí/úchopu) -->
+            <a-torus radius="0.095" radius-tubular="0.0115" segments-tubular="24" segments-radial="10" color="#3b3f37"></a-torus>
+            <a-torus position="0 0 -0.003" radius="0.086" radius-tubular="0.0045" segments-tubular="24" segments-radial="8" color="#292c27"></a-torus>
+            <!-- 3 mírně kónické kované paprsky (120° rozteč) -->
+            <a-entity rotation="0 0 90">
+              <a-box position="0.058 0 -0.002" rotation="0 -8 0" width="0.072" height="0.015" depth="0.012" color="#32362f"></a-box>
+              <a-box position="0.088 0 0.001" width="0.016" height="0.022" depth="0.014" color="#2a2d27"></a-box>
+            </a-entity>
+            <a-entity rotation="0 0 210">
+              <a-box position="0.058 0 -0.002" rotation="0 -8 0" width="0.072" height="0.015" depth="0.012" color="#32362f"></a-box>
+              <a-box position="0.088 0 0.001" width="0.016" height="0.022" depth="0.014" color="#2a2d27"></a-box>
+            </a-entity>
+            <a-entity rotation="0 0 330">
+              <a-box position="0.058 0 -0.002" rotation="0 -8 0" width="0.072" height="0.015" depth="0.012" color="#32362f"></a-box>
+              <a-box position="0.088 0 0.001" width="0.016" height="0.022" depth="0.014" color="#2a2d27"></a-box>
+            </a-entity>
+            <!-- Středový soustružený náboj s přírubou, 6 šrouby a mosaznou maticí -->
+            <a-cylinder rotation="90 0 0" radius="0.027" height="0.064" color="#2e322c"></a-cylinder>
+            <a-cylinder position="0 0 0.022" rotation="90 0 0" radius="0.032" height="0.012" color="#454a42"></a-cylinder>
+            <a-cylinder position="0.023 0 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="0.012 0.020 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="-0.011 0.020 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="-0.023 0 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="-0.012 -0.020 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="0.012 -0.020 0.029" rotation="90 0 0" radius="0.0038" height="0.006" segments-radial="6" color="#676d62"></a-cylinder>
+            <a-cylinder position="0 0 0.034" rotation="90 0 0" radius="0.012" height="0.011" segments-radial="6" color="#9c7f3b"></a-cylinder>
+            <a-cylinder position="0 0 0.041" rotation="90 0 0" radius="0.005" height="0.006" color="#b59850"></a-cylinder>
+            <!-- Otočná bakelitová/dřevěná klička na věnci -->
+            <a-cylinder position="0 0.095 0.015" rotation="90 0 0" radius="0.011" height="0.018" color="#52574f"></a-cylinder>
+            <a-cylinder position="0 0.095 0.044" rotation="90 0 0" radius="0.0115" height="0.048" color="#422616"></a-cylinder>
+            <a-cylinder position="0 0.095 0.068" rotation="90 0 0" radius="0.0095" height="0.006" color="#2e1a0e"></a-cylinder>
+            <a-cylinder position="0 0.095 0.072" rotation="90 0 0" radius="0.0055" height="0.006" segments-radial="6" color="#9c7f3b"></a-cylinder>
           </a-entity>
         </a-entity>
         <a-text value="VEZ" position="-0.195 0.715 -0.415" rotation="-90 0 0" width="2" scale="0.16 0.16 0.16" align="center" color="#b0b8b0"></a-text>
