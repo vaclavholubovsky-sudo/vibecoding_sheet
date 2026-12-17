@@ -25,21 +25,323 @@
     </a-entity>
 
     <!-- ===== SCÉNA: sem patří objekty aplikace (ukázku nahraďte) ===== -->
-    <a-sky color="#a9d8ff"></a-sky>
-    <a-plane rotation="-90 0 0" width="20" height="20" color="#7bb661"></a-plane>
+    <a-entity id="hra-tank" hra-tank></a-entity>
 
-    <!-- Namiř paprskem z ruky a štípni prsty (na PC klik myší) -->
-    <a-box class="clickable" zmen-barvu position="0 1.5 -2.5" color="#e74c3c"></a-box>
+    <!-- Jasně modrá obloha venku za průzorem -->
+    <a-sky color="#58a6ee"></a-sky>
 
-    <!-- Stůl s objekty na dosah ruky -->
-    <a-box position="0 0.4 -0.55" width="1" height="0.8" depth="0.4" color="#8d6e63"></a-box>
-    <!-- Chyť rukou -->
-    <a-sphere grabbable zmen-barvu="udalost: uchopeno" position="-0.2 0.9 -0.5" radius="0.07" color="#3498db"></a-sphere>
-    <!-- Tlačítko: zmáčkni ukazováčkem (na PC klik myší) -->
-    <a-cylinder position="0.2 0.81 -0.5" radius="0.075" height="0.02" color="#444"></a-cylinder>
-    <a-cylinder tlacitko zmen-barvu="udalost: dotyk" position="0.2 0.835 -0.5" radius="0.06" height="0.03" color="#f1c40f"></a-cylinder>
+    <!-- Venkovní svět (otáčí se opačně podle úhlu věže tanku) -->
+    <a-entity id="svet-venku" position="0 0 0" rotation="0 0 0">
+      <!-- Zelená země a cesta -->
+      <a-plane rotation="-90 0 0" position="0 0 -22" width="120" height="120" color="#4d8f36"></a-plane>
+      <a-plane rotation="-90 0 0" position="0 0.02 -19" width="80" height="12" color="#5c9e3e"></a-plane>
+      <a-plane rotation="-90 0 0" position="0 0.03 -25" width="76" height="5" color="#6d8c3a"></a-plane>
 
-    <a-text value="Ahoj VR!" position="0 2.4 -2.5" align="center" width="4" color="#222"></a-text>
+      <!-- Zelené kopce v pozadí -->
+      <a-sphere position="-28 -2.5 -44" radius="16" scale="1.6 0.45 0.9" color="#3b782c"></a-sphere>
+      <a-sphere position="-6 -3.0 -48" radius="18" scale="1.7 0.42 0.85" color="#478932"></a-sphere>
+      <a-sphere position="20 -2.2 -46" radius="17" scale="1.65 0.48 0.9" color="#356e28"></a-sphere>
+      <a-sphere position="44 -2.8 -42" radius="15" scale="1.5 0.44 0.9" color="#407f2f"></a-sphere>
+      <a-sphere position="-48 -2.6 -36" radius="13" scale="1.4 0.45 0.9" color="#336926"></a-sphere>
+
+      <!-- Slunce a jednoduché mraky na modrém nebi -->
+      <a-sphere position="-18 19 -54" radius="3.2" material="shader: flat; color: #fff0a8"></a-sphere>
+      <a-entity position="10 14 -50">
+        <a-sphere position="0 0 0" radius="2.2" scale="1.6 0.65 0.8" material="shader: flat; color: #eef7ff"></a-sphere>
+        <a-sphere position="2.8 -0.2 0.3" radius="1.8" scale="1.4 0.6 0.8" material="shader: flat; color: #e2f1ff"></a-sphere>
+        <a-sphere position="-2.5 -0.3 0.2" radius="1.6" scale="1.4 0.55 0.8" material="shader: flat; color: #e6f3ff"></a-sphere>
+      </a-entity>
+      <a-entity position="-30 12 -46">
+        <a-sphere position="0 0 0" radius="2.0" scale="1.7 0.6 0.8" material="shader: flat; color: #eef7ff"></a-sphere>
+        <a-sphere position="2.4 -0.3 0.2" radius="1.5" scale="1.3 0.55 0.8" material="shader: flat; color: #dfeeff"></a-sphere>
+      </a-entity>
+
+      <!-- Stromy mimo jízdní linie cílů -->
+      <a-entity position="-23 0 -29">
+        <a-cylinder position="0 0.8 0" radius="0.22" height="1.6" color="#5a3d28"></a-cylinder>
+        <a-cone position="0 2.3 0" radius-bottom="1.25" radius-top="0.1" height="2.4" color="#2b6b27"></a-cone>
+        <a-cone position="0 3.4 0" radius-bottom="0.9" radius-top="0.08" height="1.9" color="#357d2e"></a-cone>
+      </a-entity>
+      <a-entity position="-14 0 -32">
+        <a-cylinder position="0 0.9 0" radius="0.24" height="1.8" color="#5a3d28"></a-cylinder>
+        <a-cone position="0 2.6 0" radius-bottom="1.35" radius-top="0.1" height="2.6" color="#2e7028"></a-cone>
+        <a-cone position="0 3.9 0" radius-bottom="0.95" radius-top="0.08" height="2.0" color="#3c8a33"></a-cone>
+      </a-entity>
+      <a-entity position="-2 0 -34">
+        <a-cylinder position="0 0.85 0" radius="0.22" height="1.7" color="#573a25"></a-cylinder>
+        <a-cone position="0 2.4 0" radius-bottom="1.2" radius-top="0.1" height="2.4" color="#286324"></a-cone>
+        <a-cone position="0 3.6 0" radius-bottom="0.85" radius-top="0.08" height="1.8" color="#347a2d"></a-cone>
+      </a-entity>
+      <a-entity position="12 0 -33">
+        <a-cylinder position="0 0.9 0" radius="0.23" height="1.8" color="#5a3d28"></a-cylinder>
+        <a-cone position="0 2.6 0" radius-bottom="1.3" radius-top="0.1" height="2.6" color="#2b6b27"></a-cone>
+        <a-cone position="0 3.8 0" radius-bottom="0.9" radius-top="0.08" height="1.9" color="#388230"></a-cone>
+      </a-entity>
+      <a-entity position="27 0 -30">
+        <a-cylinder position="0 0.8 0" radius="0.22" height="1.6" color="#5a3d28"></a-cylinder>
+        <a-cone position="0 2.3 0" radius-bottom="1.2" radius-top="0.1" height="2.4" color="#2a6825"></a-cone>
+        <a-cone position="0 3.4 0" radius-bottom="0.88" radius-top="0.08" height="1.8" color="#367d2f"></a-cone>
+      </a-entity>
+
+      <!-- Kontejnery pro nepřátelské tanky, střely a výbuchy -->
+      <a-entity id="nepratele-kontejner"></a-entity>
+      <a-entity id="strely-kontejner"></a-entity>
+      <a-entity id="efekty-kontejner"></a-entity>
+    </a-entity>
+
+    <!-- Vnitřek tanku (depresivní ocelový bunkr, třese se při zásahu) -->
+    <a-entity id="tank-interier" position="0 0 0">
+      <!-- Podlaha, strop a boční/zadní pancéřové stěny -->
+      <a-box position="0 -0.05 0" width="2.4" height="0.1" depth="2.3" color="#191b18"></a-box>
+      <a-box position="0 0.01 -0.2" width="1.9" height="0.02" depth="0.12" color="#232622"></a-box>
+      <a-box position="0 0.01 0.15" width="1.9" height="0.02" depth="0.12" color="#232622"></a-box>
+      <a-box position="0 2.05 0" width="2.4" height="0.12" depth="2.3" color="#161815"></a-box>
+      <a-box position="0 1.98 -0.45" width="2.2" height="0.08" depth="0.1" color="#262925"></a-box>
+      <a-box position="0 1.98 0.35" width="2.2" height="0.08" depth="0.1" color="#262925"></a-box>
+      <!-- Poklop na stropě a tlumená nouzová kontrolka -->
+      <a-torus position="0 1.99 0.25" rotation="90 0 0" radius="0.34" radius-tubular="0.03" color="#2d2b26"></a-torus>
+      <a-cylinder id="nouzove-svetlo" position="0 1.95 -0.78" rotation="0 0 90" radius="0.028" height="0.28" material="shader: flat; color: #7a1f16"></a-cylinder>
+
+      <!-- Zadní a boční stěny -->
+      <a-box position="0 1.0 1.08" width="2.4" height="2.1" depth="0.14" color="#1c1f1c"></a-box>
+      <a-box position="-1.16 1.0 0" width="0.14" height="2.1" depth="2.3" color="#1d201d"></a-box>
+      <a-box position="1.16 1.0 0" width="0.14" height="2.1" depth="2.3" color="#1c1f1c"></a-box>
+      <!-- Výztuhy, trubky a bedna s municí vzadu -->
+      <a-box position="-1.07 1.0 -0.35" width="0.06" height="2.0" depth="0.09" color="#151714"></a-box>
+      <a-box position="-1.07 1.0 0.45" width="0.06" height="2.0" depth="0.09" color="#151714"></a-box>
+      <a-box position="1.07 1.0 -0.35" width="0.06" height="2.0" depth="0.09" color="#151714"></a-box>
+      <a-box position="1.07 1.0 0.45" width="0.06" height="2.0" depth="0.09" color="#151714"></a-box>
+      <a-cylinder position="-1.04 1.48 0.05" rotation="90 0 0" radius="0.024" height="1.9" color="#3f2f27"></a-cylinder>
+      <a-cylinder position="-1.04 1.38 0.05" rotation="90 0 0" radius="0.018" height="1.9" color="#2e312c"></a-cylinder>
+      <a-cylinder position="1.04 1.56 0.05" rotation="90 0 0" radius="0.024" height="1.9" color="#3c2c24"></a-cylinder>
+      <a-box position="-0.78 0.35 0.72" width="0.52" height="0.45" depth="0.34" color="#2f3326"></a-box>
+      <a-box position="-0.78 0.59 0.72" width="0.54" height="0.04" depth="0.36" color="#21241c"></a-box>
+      <a-box position="0.72 0.28 0.78" width="0.46" height="0.38" depth="0.30" color="#282b27"></a-box>
+
+      <!-- Přední pancéřová stěna kolem průzoru (otvor: x -0.56..0.56, y 0.92..1.48) -->
+      <a-box position="0 0.46 -1.02" width="2.4" height="0.92" depth="0.16" color="#202320"></a-box>
+      <a-box position="0 1.78 -1.02" width="2.4" height="0.60" depth="0.16" color="#1e211e"></a-box>
+      <a-box position="-0.88 1.20 -1.02" width="0.64" height="0.56" depth="0.16" color="#222521"></a-box>
+      <a-box position="0.88 1.20 -1.02" width="0.64" height="0.56" depth="0.16" color="#222521"></a-box>
+      <!-- Ocelový rám průzoru s nýty -->
+      <a-box position="0 1.495 -0.96" width="1.20" height="0.05" depth="0.10" color="#2e312d"></a-box>
+      <a-box position="0 0.905 -0.96" width="1.20" height="0.05" depth="0.10" color="#2e312d"></a-box>
+      <a-box position="-0.585 1.20 -0.96" width="0.05" height="0.64" depth="0.10" color="#2e312d"></a-box>
+      <a-box position="0.585 1.20 -0.96" width="0.05" height="0.64" depth="0.10" color="#2e312d"></a-box>
+      <a-sphere position="-0.48 1.495 -0.905" radius="0.014" color="#171916"></a-sphere>
+      <a-sphere position="0 1.495 -0.905" radius="0.014" color="#171916"></a-sphere>
+      <a-sphere position="0.48 1.495 -0.905" radius="0.014" color="#171916"></a-sphere>
+      <a-sphere position="-0.48 0.905 -0.905" radius="0.014" color="#171916"></a-sphere>
+      <a-sphere position="0.48 0.905 -0.905" radius="0.014" color="#171916"></a-sphere>
+
+      <!-- Hlaveň našeho tanku viditelná dole za průzorem (mění náklon podle elevace) -->
+      <a-entity id="hlaven-pivot" position="0 0.89 -1.04" rotation="3 0 0">
+        <a-cylinder position="0 0 -0.9" rotation="90 0 0" radius="0.055" height="1.8" color="#262925"></a-cylinder>
+        <a-cylinder position="0 0 -1.78" rotation="90 0 0" radius="0.072" height="0.18" color="#1b1d1a"></a-cylinder>
+      </a-entity>
+
+      <!-- Červený záblesk při zásahu našeho tanku (okraje průzoru) -->
+      <a-entity id="zasah-blesk" position="0 1.20 -0.935">
+        <a-plane id="blesk-horni" position="0 0.25 0" width="1.12" height="0.06" material="shader: flat; color: #ff1e1e; transparent: true; opacity: 0"></a-plane>
+        <a-plane id="blesk-dolni" position="0 -0.25 0" width="1.12" height="0.06" material="shader: flat; color: #ff1e1e; transparent: true; opacity: 0"></a-plane>
+        <a-plane id="blesk-levy" position="-0.53 0 0" width="0.06" height="0.56" material="shader: flat; color: #ff1e1e; transparent: true; opacity: 0"></a-plane>
+        <a-plane id="blesk-pravy" position="0.53 0 0" width="0.06" height="0.56" material="shader: flat; color: #ff1e1e; transparent: true; opacity: 0"></a-plane>
+      </a-entity>
+
+      <!-- Zaměřovací kříž s reálnou balistikou na skle průzoru -->
+      <a-entity id="zamerovac" position="0 1.20 -0.945">
+        <a-plane width="1.10" height="0.54" material="shader: flat; color: #36ff6e; transparent: true; opacity: 0.05"></a-plane>
+        <!-- Pevná vodorovná a svislá osa -->
+        <a-box position="0 0 0.002" width="0.54" height="0.003" depth="0.002" material="shader: flat; color: #1aff5e"></a-box>
+        <a-box position="0 -0.09 0.002" width="0.003" height="0.34" depth="0.002" material="shader: flat; color: #1aff5e"></a-box>
+        <a-box position="0 0.06 0.002" width="0.003" height="0.09" depth="0.002" material="shader: flat; color: #1aff5e"></a-box>
+        <!-- Středový zaměřovací trojúhelník (0°) -->
+        <a-box position="0 0 0.003" width="0.022" height="0.004" depth="0.002" material="shader: flat; color: #aaff00"></a-box>
+        <a-box position="0 0 0.003" width="0.004" height="0.022" depth="0.002" material="shader: flat; color: #aaff00"></a-box>
+
+        <!-- Dynamické balistické rysky pro 15 m, 20 m, 25 m (přepočítávají se podle munice a elevace) -->
+        <a-entity id="ryska-15" position="0 -0.05 0.003">
+          <a-box width="0.08" height="0.004" depth="0.002" material="shader: flat; color: #52ff8d"></a-box>
+          <a-text value="15m" position="0.07 0 0" width="2" scale="0.14 0.14 0.14" align="left" color="#7dffab"></a-text>
+        </a-entity>
+        <a-entity id="ryska-20" position="0 -0.09 0.003">
+          <a-box width="0.10" height="0.004" depth="0.002" material="shader: flat; color: #ffdd33"></a-box>
+          <a-text value="20m" position="0.08 0 0" width="2" scale="0.14 0.14 0.14" align="left" color="#ffe666"></a-text>
+        </a-entity>
+        <a-entity id="ryska-25" position="0 -0.14 0.003">
+          <a-box width="0.08" height="0.004" depth="0.002" material="shader: flat; color: #ff8c33"></a-box>
+          <a-text value="25m" position="0.07 0 0" width="2" scale="0.14 0.14 0.14" align="left" color="#ffaa66"></a-text>
+        </a-entity>
+
+        <!-- Živá značka dopadu na vzdálenost cíle pod křížem -->
+        <a-entity id="ryska-zasah" position="0 0 0.005" visible="false">
+          <a-ring radius-inner="0.014" radius-outer="0.020" material="shader: flat; color: #00ffff"></a-ring>
+          <a-box width="0.055" height="0.003" depth="0.002" material="shader: flat; color: #00ffff"></a-box>
+        </a-entity>
+
+        <!-- Optické údaje v rozích průzoru -->
+        <a-text id="hud-dalkomer" value="CIL: -- m" position="-0.51 0.225 0.004" width="2" scale="0.22 0.22 0.22" align="left" color="#66ff99"></a-text>
+        <a-text id="hud-uhly" value="VEZ: 0  EL: +3" position="0.51 0.225 0.004" width="2" scale="0.22 0.22 0.22" align="right" color="#ffe466"></a-text>
+        <a-text id="hud-aktivni-munice" value="MUNICE: STD (12)" position="-0.51 -0.225 0.004" width="2" scale="0.22 0.22 0.22" align="left" color="#80ffaa"></a-text>
+        <a-text id="hud-zasah-info" value="PRIPRAVEN" position="0.51 -0.225 0.004" width="2" scale="0.22 0.22 0.22" align="right" color="#d4ffd9"></a-text>
+      </a-entity>
+
+      <!-- Horní lišta stavu nad průzorem -->
+      <a-entity position="0 1.60 -0.92">
+        <a-box width="1.18" height="0.16" depth="0.04" color="#111411"></a-box>
+        <a-box position="-0.28 -0.04 0.022" width="0.44" height="0.032" depth="0.01" color="#331111"></a-box>
+        <a-box id="hp-bar" position="-0.28 -0.04 0.028" width="0.44" height="0.032" depth="0.01" material="shader: flat; color: #35d44c"></a-box>
+        <a-text id="hud-hp" value="VYDRZ: 20/20" position="-0.28 0.025 0.03" width="2" scale="0.28 0.28 0.28" align="center" color="#9effa8"></a-text>
+        <a-text id="hud-skore" value="NABOJU: 12 | MAX: 12 | ZABITO: 0" position="0.25 0.005 0.03" width="2" scale="0.26 0.26 0.26" align="center" color="#ffe07d"></a-text>
+      </a-entity>
+
+      <!-- HLAVNÍ OVLÁDACÍ PULT PŘED HRÁČEM (vše na dosah ruky 0.35-0.50 m, výška 0.70-0.88 m) -->
+      <a-entity id="hlavni-pult">
+        <a-box position="-0.02 0.65 -0.45" width="0.72" height="0.10" depth="0.34" color="#232622"></a-box>
+        <a-box position="-0.02 0.30 -0.50" width="0.62" height="0.60" depth="0.22" color="#181a17"></a-box>
+        <a-box position="-0.02 0.705 -0.605" width="0.72" height="0.025" depth="0.03" color="#30342f"></a-box>
+
+        <!-- Kolečko na otáčení věže (chytit rukou ve VR) -->
+        <a-entity position="-0.195 0.88 -0.46" rotation="-18 0 0">
+          <!-- Pevná hřídel -->
+          <a-cylinder position="0 0 -0.04" rotation="90 0 0" radius="0.032" height="0.09" color="#1c1f1c"></a-cylinder>
+          <!-- Uchytitelné kolo (min. rozměr >= 0.06 m) -->
+          <a-entity id="kolo-veze" grabbable kolo-veze position="0 0 0">
+            <a-torus radius="0.085" radius-tubular="0.03" color="#6b2e26"></a-torus>
+            <a-box width="0.17" height="0.024" depth="0.06" color="#452723"></a-box>
+            <a-box width="0.024" height="0.17" depth="0.06" color="#452723"></a-box>
+            <a-cylinder rotation="90 0 0" radius="0.032" height="0.065" color="#2d302b"></a-cylinder>
+          </a-entity>
+        </a-entity>
+        <a-text value="VEZ" position="-0.195 0.715 -0.415" rotation="-90 0 0" width="2" scale="0.16 0.16 0.16" align="center" color="#b0b8b0"></a-text>
+
+        <!-- Dotyková tlačítka otáčení věže vlevo / vpravo (i pro PC) -->
+        <a-box id="btn-vlevo" tlacitko="hloubka: 0.015" tlacitko-akce="akce: otoc-vlevo" position="-0.25 0.73 -0.35" width="0.075" height="0.06" depth="0.075" color="#424942">
+          <a-text value="&lt;" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.34 0.34 0.34" align="center" color="#eef5ee"></a-text>
+        </a-box>
+        <a-box id="btn-vpravo" tlacitko="hloubka: 0.015" tlacitko-akce="akce: otoc-vpravo" position="-0.14 0.73 -0.35" width="0.075" height="0.06" depth="0.075" color="#424942">
+          <a-text value="&gt;" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.34 0.34 0.34" align="center" color="#eef5ee"></a-text>
+        </a-box>
+
+        <!-- Tlačítka náklonu hlavně (elevace pro balistiku) -->
+        <a-box id="btn-nahoru" tlacitko="hloubka: 0.015" tlacitko-akce="akce: elevace-nahoru" position="-0.01 0.73 -0.48" width="0.075" height="0.06" depth="0.065" color="#3c4a42">
+          <a-text value="+" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.34 0.34 0.34" align="center" color="#b8ffcb"></a-text>
+        </a-box>
+        <a-text value="ELEV" position="-0.01 0.715 -0.425" rotation="-90 0 0" width="2" scale="0.14 0.14 0.14" align="center" color="#a8b5ab"></a-text>
+        <a-box id="btn-dolu" tlacitko="hloubka: 0.015" tlacitko-akce="akce: elevace-dolu" position="-0.01 0.73 -0.37" width="0.075" height="0.06" depth="0.065" color="#3c4a42">
+          <a-text value="-" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.34 0.34 0.34" align="center" color="#b8ffcb"></a-text>
+        </a-box>
+
+        <!-- Velké červené tlačítko STŘÍLET -->
+        <a-cylinder position="0.16 0.71 -0.42" radius="0.078" height="0.02" color="#1b1d1b"></a-cylinder>
+        <a-cylinder id="btn-strelba" tlacitko="hloubka: 0.018" tlacitko-akce="akce: vystrel" position="0.16 0.745 -0.42" radius="0.062" height="0.065" color="#d91e1e">
+          <a-text value="PAL!" position="0 0.036 0" rotation="-90 0 0" width="2" scale="0.26 0.26 0.26" align="center" color="#ffffff"></a-text>
+        </a-cylinder>
+      </a-entity>
+
+      <!-- LEVÉ KŘÍDLO: VÝBĚR DRUHU MUNICE -->
+      <a-entity id="pult-munice" position="-0.48 0.70 -0.30" rotation="0 58 0">
+        <a-box position="0 -0.05 0.09" width="0.28" height="0.10" depth="0.26" color="#212420"></a-box>
+        <a-box position="0 -0.38 0.06" width="0.22" height="0.60" depth="0.20" color="#171916"></a-box>
+        <!-- Zadní štítek s názvem a parametry munice -->
+        <a-box position="0 0.14 -0.02" width="0.28" height="0.22" depth="0.03" color="#1a1d19"></a-box>
+        <a-text value="VYBER MUNICE" position="0 0.21 0.00" width="2" scale="0.19 0.19 0.19" align="center" color="#cfd6ce"></a-text>
+        <a-text id="munice-info-text" value="STD: 1 DMG | 26 m/s" position="0 0.13 0.00" width="2" scale="0.16 0.16 0.16" align="center" color="#88ff9d"></a-text>
+        <a-text value="LEHKY +2 | STR +4 | TEZ +6" position="0 0.06 0.00" width="2" scale="0.13 0.13 0.13" align="center" color="#e8b878"></a-text>
+
+        <!-- 4 tlačítka výběru munice (min. rozměr >= 0.06 m) -->
+        <a-box id="btn-mun-STD" tlacitko="hloubka: 0.015" tlacitko-akce="akce: munice; parametr: STD" position="-0.06 0.035 0.055" width="0.085" height="0.06" depth="0.07" color="#2a8a38">
+          <a-text id="txt-mun-STD" value="STD&#10;12" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.18 0.18 0.18" align="center" color="#ffffff"></a-text>
+        </a-box>
+        <a-box id="btn-mun-AP" tlacitko="hloubka: 0.015" tlacitko-akce="akce: munice; parametr: AP" position="0.06 0.035 0.055" width="0.085" height="0.06" depth="0.07" color="#47422a">
+          <a-text id="txt-mun-AP" value="AP&#10;0" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.18 0.18 0.18" align="center" color="#ffe066"></a-text>
+        </a-box>
+        <a-box id="btn-mun-APHE" tlacitko="hloubka: 0.015" tlacitko-akce="akce: munice; parametr: APHE" position="-0.06 0.035 0.160" width="0.085" height="0.06" depth="0.07" color="#4a3326">
+          <a-text id="txt-mun-APHE" value="APHE&#10;0" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.18 0.18 0.18" align="center" color="#ff9d4d"></a-text>
+        </a-box>
+        <a-box id="btn-mun-APFSDS" tlacitko="hloubka: 0.015" tlacitko-akce="akce: munice; parametr: APFSDS" position="0.06 0.035 0.160" width="0.085" height="0.06" depth="0.07" color="#244047">
+          <a-text id="txt-mun-APFSDS" value="APFSDS&#10;0" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.15 0.15 0.15" align="center" color="#5cf2ff"></a-text>
+        </a-box>
+      </a-entity>
+
+      <!-- PRAVÉ KŘÍDLO: MAXIMÁLNĚ BAREVNÝ A NÁVYKOVÝ VÝHERNÍ AUTOMAT -->
+      <a-entity id="automat-skrin" vyherni-automat position="0.52 0.70 -0.34" rotation="0 -55 0">
+        <!-- Podstavec a zářivá skříň -->
+        <a-box position="0 -0.38 -0.02" width="0.38" height="0.72" depth="0.24" color="#3b0066"></a-box>
+        <a-box position="0 0.28 -0.05" width="0.42" height="0.58" depth="0.18" material="shader: flat; color: #ff0099"></a-box>
+        <a-box position="0 0.28 0.042" width="0.36" height="0.48" depth="0.018" material="shader: flat; color: #190033"></a-box>
+        <!-- Neonové boční lišty -->
+        <a-cylinder position="-0.205 0.28 0.035" radius="0.018" height="0.58" material="shader: flat; color: #00f5ff"></a-cylinder>
+        <a-cylinder position="0.205 0.28 0.035" radius="0.018" height="0.58" material="shader: flat; color: #ffd700"></a-cylinder>
+
+        <!-- Horní světelný poutač -->
+        <a-box position="0 0.56 -0.01" width="0.44" height="0.11" depth="0.16" material="shader: flat; color: #ffd700"></a-box>
+        <a-box position="0 0.56 0.072" width="0.39" height="0.08" depth="0.01" material="shader: flat; color: #ff006e"></a-box>
+        <a-text value="LUCKY TANK 777" position="0 0.56 0.08" width="2" scale="0.28 0.28 0.28" align="center" color="#fff24d"></a-text>
+
+        <!-- Blikající LED žárovky okolo rámu -->
+        <a-sphere id="led-0" position="-0.16 0.49 0.058" radius="0.016" material="shader: flat; color: #ff00ff"></a-sphere>
+        <a-sphere id="led-1" position="-0.08 0.49 0.058" radius="0.016" material="shader: flat; color: #00ffff"></a-sphere>
+        <a-sphere id="led-2" position="0 0.49 0.058" radius="0.016" material="shader: flat; color: #ffff00"></a-sphere>
+        <a-sphere id="led-3" position="0.08 0.49 0.058" radius="0.016" material="shader: flat; color: #39ff14"></a-sphere>
+        <a-sphere id="led-4" position="0.16 0.49 0.058" radius="0.016" material="shader: flat; color: #ff5500"></a-sphere>
+        <a-sphere id="led-5" position="0.16 0.34 0.058" radius="0.016" material="shader: flat; color: #ff00ff"></a-sphere>
+        <a-sphere id="led-6" position="0.16 0.14 0.058" radius="0.016" material="shader: flat; color: #00ffff"></a-sphere>
+        <a-sphere id="led-7" position="0.08 0.07 0.058" radius="0.016" material="shader: flat; color: #ffff00"></a-sphere>
+        <a-sphere id="led-8" position="0 0.07 0.058" radius="0.016" material="shader: flat; color: #39ff14"></a-sphere>
+        <a-sphere id="led-9" position="-0.08 0.07 0.058" radius="0.016" material="shader: flat; color: #ff5500"></a-sphere>
+        <a-sphere id="led-10" position="-0.16 0.14 0.058" radius="0.016" material="shader: flat; color: #00ffff"></a-sphere>
+        <a-sphere id="led-11" position="-0.16 0.34 0.058" radius="0.016" material="shader: flat; color: #ffff00"></a-sphere>
+
+        <!-- Legenda výher -->
+        <a-text value="3x77:6x+2FS | 3xFS:FS | 3xHE:HE | 3xAP:2x" position="0 0.44 0.056" width="2" scale="0.13 0.13 0.13" align="center" color="#ffe97f"></a-text>
+
+        <!-- 3 válce automatu -->
+        <a-entity position="0 0.30 0.055">
+          <a-box id="valec-bg-0" position="-0.105 0 0" width="0.092" height="0.14" depth="0.02" material="shader: flat; color: #2d0059"></a-box>
+          <a-text id="valec-txt-0" value="77" position="-0.105 0 0.014" width="2" scale="0.38 0.38 0.38" align="center" color="#ff2bf5"></a-text>
+
+          <a-box id="valec-bg-1" position="0 0 0" width="0.092" height="0.14" depth="0.02" material="shader: flat; color: #003959"></a-box>
+          <a-text id="valec-txt-1" value="FS" position="0 0 0.014" width="2" scale="0.38 0.38 0.38" align="center" color="#00f5ff"></a-text>
+
+          <a-box id="valec-bg-2" position="0.105 0 0" width="0.092" height="0.14" depth="0.02" material="shader: flat; color: #402700"></a-box>
+          <a-text id="valec-txt-2" value="AP" position="0.105 0 0.014" width="2" scale="0.38 0.38 0.38" align="center" color="#ffd700"></a-text>
+        </a-entity>
+
+        <!-- Stavový text výhry a sázky -->
+        <a-box position="0 0.165 0.054" width="0.30" height="0.08" depth="0.01" material="shader: flat; color: #0d001f"></a-box>
+        <a-text id="automat-stav" value="VYSOKY RISK = VETSI VYHRA!" position="0 0.18 0.062" width="2" scale="0.15 0.15 0.15" align="center" color="#39ff14"></a-text>
+        <a-text id="automat-sazka" value="SAZKA: 2 STD" position="0 0.142 0.062" width="2" scale="0.19 0.19 0.19" align="center" color="#00f5ff"></a-text>
+
+        <!-- Přední pultík automatu s ovládacími tlačítky -->
+        <a-box position="0 -0.03 0.135" width="0.42" height="0.06" depth="0.22" material="shader: flat; color: #2b004d"></a-box>
+        <a-box position="0 0.002 0.24" width="0.42" height="0.012" depth="0.015" material="shader: flat; color: #ffd700"></a-box>
+
+        <a-box id="slot-bet-minus" tlacitko="hloubka: 0.015" tlacitko-akce="akce: sazka-minus" position="-0.13 0.035 0.155" width="0.075" height="0.06" depth="0.075" material="shader: flat; color: #00d9ff">
+          <a-text value="BET-" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.18 0.18 0.18" align="center" color="#110022"></a-text>
+        </a-box>
+        <a-cylinder id="slot-spin" tlacitko="hloubka: 0.018" tlacitko-akce="akce: tocit" position="0 0.038 0.155" radius="0.052" height="0.065" material="shader: flat; color: #ff00cc">
+          <a-text value="TOCIT" position="0 0.035 0" rotation="-90 0 0" width="2" scale="0.19 0.19 0.19" align="center" color="#fff64f"></a-text>
+        </a-cylinder>
+        <a-box id="slot-bet-plus" tlacitko="hloubka: 0.015" tlacitko-akce="akce: sazka-plus" position="0.13 0.035 0.155" width="0.075" height="0.06" depth="0.075" material="shader: flat; color: #39ff14">
+          <a-text value="BET+" position="0 0.033 0" rotation="-90 0 0" width="2" scale="0.18 0.18 0.18" align="center" color="#110022"></a-text>
+        </a-box>
+      </a-entity>
+
+      <!-- Panel KONEC HRY (během hry je posunut mimo dosah rukou na y = -5) -->
+      <a-entity id="konec-panel" position="0 -5 -0.55" visible="false">
+        <a-box width="0.72" height="0.44" depth="0.04" material="shader: flat; color: #190707"></a-box>
+        <a-box position="0 0 -0.005" width="0.76" height="0.48" depth="0.02" material="shader: flat; color: #e02020"></a-box>
+        <a-text value="KONEC HRY" position="0 0.13 0.025" width="2" scale="0.45 0.45 0.45" align="center" color="#ff4444"></a-text>
+        <a-text id="konec-duvod" value="TANK BYL ZNICEN" position="0 0.04 0.025" width="2" scale="0.25 0.25 0.25" align="center" color="#ffcccc"></a-text>
+        <a-text id="konec-stat" value="ZABITO: 0 | MAX NABOJU: 12" position="0 -0.035 0.025" width="2" scale="0.22 0.22 0.22" align="center" color="#ffe07d"></a-text>
+        <!-- Polička pro tlačítko RESTART (v dosahu ruky, y = 0.96 ve světě) -->
+        <a-box position="0 -0.22 0.06" width="0.28" height="0.04" depth="0.12" color="#2e0e0e"></a-box>
+        <a-box id="btn-restart" tlacitko="hloubka: 0.015" tlacitko-akce="akce: restart" position="0 -0.17 0.06" width="0.22" height="0.065" depth="0.07" material="shader: flat; color: #2ecc71">
+          <a-text value="RESTART" position="0 0.035 0" rotation="-90 0 0" width="2" scale="0.25 0.25 0.25" align="center" color="#0b2415"></a-text>
+        </a-box>
+      </a-entity>
+    </a-entity>
 
   </a-scene>
 </body>
